@@ -1,0 +1,37 @@
+name: Tests
+
+on:
+  push:
+    # Documentation and image changes do not use Actions minutes.
+    paths-ignore:
+      - "**.md"
+      - "assets/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Build
+        run: dotnet build Pipewright.slnx -c Release
+
+      - name: Test
+        run: dotnet test Pipewright.slnx -c Release --no-build
+
+      - name: Check that the package can be created
+        run: dotnet pack src/Pipewright -c Release --no-build

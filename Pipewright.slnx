@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Pipewright/Pipewright.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Pipewright.Tests/Pipewright.Tests.csproj" />
+  </Folder>
+</Solution>

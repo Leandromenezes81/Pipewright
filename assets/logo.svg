@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Pipewright">
+  <rect width="512" height="512" rx="112" fill="#12323B"/>
+  <path d="M168 400V180a56 56 0 0 1 56-56h40a92 92 0 0 1 0 184H168" fill="none" stroke="#E08A4F" stroke-width="80"/>
+  <g fill="#F9E4D2">
+    <rect x="112" y="388" width="112" height="44" rx="12"/>
+    <rect x="238" y="68" width="40" height="112" rx="12"/>
+    <rect x="238" y="252" width="40" height="112" rx="12"/>
+  </g>
+</svg>
