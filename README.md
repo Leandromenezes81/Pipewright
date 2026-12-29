@@ -1,4 +1,4 @@
-![Pipewright logo](assets/icon.png)
+![Pipewright logo](https://raw.githubusercontent.com/Leandromenezes81/Pipewright/master/assets/icon.png)
 
 # Pipewright
 
