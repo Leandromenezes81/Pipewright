@@ -7,7 +7,7 @@
 
   <PropertyGroup>
     <PackageId>Pipewright</PackageId>
-    <Version>0.1.0-alpha</Version>
+    <Version>0.1.0-alpha.2</Version>
     <Authors>Pipewright contributors</Authors>
     <Description>Free and open source mediator for .NET: requests, notifications, streams and pipeline behaviors.</Description>
     <PackageTags>mediator;cqrs;pipeline;request;notification;behavior;webapi</PackageTags>
