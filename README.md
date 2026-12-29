@@ -138,6 +138,29 @@ To register the processors found in the scanned assemblies, set `cfg.AutoRegiste
 Handlers such as `GetByIdHandler<T> : IRequestHandler<GetById<T>, T>` are used when `cfg.RegisterGenericHandlers = true`.
 Send their requests through `ISender`: these handlers cannot be resolved directly from the container.
 
+## Checking for missing handlers
+
+By default, a request without a handler only fails when it is sent. Set `ValidateHandlers` to find out when the application
+starts instead:
+
+```csharp
+builder.Services.AddPipewright(cfg =>
+{
+    cfg.RegisterServicesFromAssemblyContaining<Program>();
+    cfg.ValidateHandlers = true;
+});
+```
+
+The application does not start, and the exception lists every request without a handler:
+
+```text
+Pipewright.PipewrightValidationException: 1 request has no handler:
+  - CancelOrder (expected IRequestHandler<CancelOrder, Boolean>)
+```
+
+The check covers the requests in the scanned assemblies. It skips open generic requests, such as `GetById<T>`, and the types
+rejected by `cfg.TypeEvaluator`. It runs when a .NET host starts, as in ASP.NET Core applications and worker services.
+
 ## License
 
 [MIT](https://opensource.org/license/mit)
