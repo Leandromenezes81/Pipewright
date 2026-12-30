@@ -1,6 +1,7 @@
 using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 using Pipewright.Pipeline;
 
 namespace Pipewright.Internal;
@@ -17,11 +18,12 @@ internal static class HandlerScanner
 
     public static void Register(IServiceCollection services, PipewrightServiceConfiguration configuration)
     {
-        var types = configuration.AssembliesToRegister
+        var concreteTypes = configuration.AssembliesToRegister
             .Distinct()
             .SelectMany(assembly => assembly.DefinedTypes)
-            .Where(type => type is { IsClass: true, IsAbstract: false } && configuration.TypeEvaluator(type))
+            .Where(type => !type.IsAbstract && configuration.TypeEvaluator(type))
             .ToArray<Type>();
+        var types = concreteTypes.Where(type => type.IsClass).ToArray();
         var closedTypes = types.Where(type => !type.ContainsGenericParameters).ToArray();
         var openTypes = types.Where(type => type.IsGenericTypeDefinition).ToArray();
 
@@ -44,6 +46,24 @@ internal static class HandlerScanner
             RegisterMultipleHandlers(services, closedTypes, openTypes, typeof(IRequestPreProcessor<>));
             RegisterMultipleHandlers(services, closedTypes, openTypes, typeof(IRequestPostProcessor<,>));
         }
+
+        if (configuration.ValidateHandlers)
+        {
+            RegisterValidation(services, concreteTypes);
+        }
+    }
+
+    // Requests can be structs, unlike handlers.
+    private static void RegisterValidation(IServiceCollection services, Type[] concreteTypes)
+    {
+        var requests = concreteTypes
+            .Where(type => !type.ContainsGenericParameters
+                && !type.IsDefined(typeof(AllowMissingHandlerAttribute), inherit: false)
+                && HandlerValidator.HandlerInterfaces(type).Any())
+            .ToArray();
+
+        services.AddSingleton(new RequestsToValidate(requests));
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, HandlerValidator>());
     }
 
     // A request has a single handler: the first one registered wins.
