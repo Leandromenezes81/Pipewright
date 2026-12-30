@@ -62,6 +62,23 @@ public class HandlerValidationTests
         }
     }
 
+    /// <summary>Only the request that is not marked itself needs a handler.</summary>
+    public static class Marked
+    {
+        [AllowMissingHandler]
+        public record Invoice : IRequest<string>;
+
+        [AllowMissingHandler]
+        public readonly record struct Archive : IRequest;
+
+        public record DetailedInvoice : Invoice;
+    }
+
+    public class InvoiceHandler : IRequestHandler<Marked.Invoice, string>
+    {
+        public Task<string> Handle(Marked.Invoice request, CancellationToken cancellationToken) => Task.FromResult("invoice");
+    }
+
     public class CancelHandler : IRequestHandler<Incomplete.Cancel, bool>
     {
         public Task<bool> Handle(Incomplete.Cancel request, CancellationToken cancellationToken) => Task.FromResult(true);
@@ -134,7 +151,8 @@ public class HandlerValidationTests
                 "3 requests have no handler:",
                 "  - Pipewright.Tests.HandlerValidationTests+Incomplete+Archive (expected IRequestHandler<Archive>)",
                 "  - Pipewright.Tests.HandlerValidationTests+Incomplete+Cancel (expected IRequestHandler<Cancel, Boolean>)",
-                "  - Pipewright.Tests.HandlerValidationTests+Incomplete+Export (expected IStreamRequestHandler<Export, Int32>)"),
+                "  - Pipewright.Tests.HandlerValidationTests+Incomplete+Export (expected IStreamRequestHandler<Export, Int32>)",
+                "Add the missing handlers, or mark the requests handled elsewhere with [AllowMissingHandler]."),
             exception.Message);
     }
 
@@ -167,6 +185,35 @@ public class HandlerValidationTests
             cfg.TypeEvaluator = type => type.DeclaringType == typeof(Incomplete) && !type.IsAssignableTo(typeof(IBaseRequest)) && type != typeof(Incomplete.Export);
             cfg.ValidateHandlers = true;
         }));
+    }
+
+    [Fact]
+    public async Task Skips_marked_requests_but_not_the_ones_derived_from_them()
+    {
+        var exception = await Assert.ThrowsAsync<PipewrightValidationException>(
+            () => Start(services => services.AddPipewright(Scan(typeof(Marked)))));
+
+        Assert.Equal([typeof(Marked.DetailedInvoice)], exception.RequestTypes);
+    }
+
+    [Fact]
+    public async Task Sending_a_marked_request_without_a_handler_still_fails()
+    {
+        using var provider = new ServiceCollection().AddPipewright(Scan(typeof(Marked))).BuildServiceProvider();
+
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => provider.GetRequiredService<ISender>().Send(new Marked.Invoice()));
+    }
+
+    [Fact]
+    public async Task Marked_requests_can_have_a_handler()
+    {
+        using var provider = new ServiceCollection()
+            .AddPipewright(Scan(typeof(Marked)))
+            .AddTransient<IRequestHandler<Marked.Invoice, string>, InvoiceHandler>()
+            .BuildServiceProvider();
+
+        Assert.Equal("invoice", await provider.GetRequiredService<ISender>().Send(new Marked.Invoice()));
     }
 
     [Theory]

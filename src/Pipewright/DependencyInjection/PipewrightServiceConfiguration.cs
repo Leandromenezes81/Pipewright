@@ -35,8 +35,8 @@ public class PipewrightServiceConfiguration
 
     /// <summary>
     /// Whether to stop the application from starting when a request found in the scanned assemblies has no handler.
-    /// Off by default. The check runs when the host starts, and skips open generic requests
-    /// and the types rejected by <see cref="TypeEvaluator"/>.
+    /// Off by default. The check runs when the host starts, and skips open generic requests, requests marked with
+    /// <see cref="AllowMissingHandlerAttribute"/> and the types rejected by <see cref="TypeEvaluator"/>.
     /// </summary>
     public bool ValidateHandlers { get; set; }
 

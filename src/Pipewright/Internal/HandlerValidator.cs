@@ -12,6 +12,8 @@ internal sealed record RequestsToValidate(IReadOnlyList<Type> Types);
 /// </summary>
 internal sealed class HandlerValidator(IServiceProvider services, IEnumerable<RequestsToValidate> requests) : IHostedLifecycleService
 {
+    private const string Hint = "Add the missing handlers, or mark the requests handled elsewhere with [AllowMissingHandler].";
+
     // The host calls this before it starts any other service, including the web server.
     public Task StartingAsync(CancellationToken cancellationToken)
     {
@@ -52,7 +54,7 @@ internal sealed class HandlerValidator(IServiceProvider services, IEnumerable<Re
         var summary = requestTypes.Length == 1 ? "1 request has no handler:" : $"{requestTypes.Length} requests have no handler:";
 
         throw new PipewrightValidationException(
-            string.Join(Environment.NewLine, lines.Prepend(summary)),
+            string.Join(Environment.NewLine, [summary, .. lines, Hint]),
             requestTypes);
     }
 

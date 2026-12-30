@@ -57,7 +57,9 @@ internal static class HandlerScanner
     private static void RegisterValidation(IServiceCollection services, Type[] concreteTypes)
     {
         var requests = concreteTypes
-            .Where(type => !type.ContainsGenericParameters && HandlerValidator.HandlerInterfaces(type).Any())
+            .Where(type => !type.ContainsGenericParameters
+                && !type.IsDefined(typeof(AllowMissingHandlerAttribute), inherit: false)
+                && HandlerValidator.HandlerInterfaces(type).Any())
             .ToArray();
 
         services.AddSingleton(new RequestsToValidate(requests));

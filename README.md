@@ -156,10 +156,22 @@ The application does not start, and the exception lists every request without a 
 ```text
 Pipewright.PipewrightValidationException: 1 request has no handler:
   - CancelOrder (expected IRequestHandler<CancelOrder, Boolean>)
+Add the missing handlers, or mark the requests handled elsewhere with [AllowMissingHandler].
 ```
 
-The check covers the requests in the scanned assemblies. It skips open generic requests, such as `GetById<T>`, and the types
-rejected by `cfg.TypeEvaluator`. It runs when a .NET host starts, as in ASP.NET Core applications and worker services.
+Some requests have no handler on purpose, such as contracts shared with the application that handles them. Mark them with
+`[AllowMissingHandler]`:
+
+```csharp
+[AllowMissingHandler]
+public record GenerateInvoice(Guid OrderId) : IRequest;
+```
+
+The attribute only affects this check: sending the request without a handler still fails. It applies to every application that
+uses the request, including the one that should handle it. To skip a request in a single application, use `cfg.TypeEvaluator`.
+
+The check covers the requests in the scanned assemblies, except open generic ones, such as `GetById<T>`. It runs when a .NET
+host starts, as in ASP.NET Core applications and worker services.
 
 ## License
 
